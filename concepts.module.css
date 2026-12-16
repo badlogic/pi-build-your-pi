@@ -1,0 +1,519 @@
+/* "Build your Pi" (concepts.tsx): the logo at the top, "This is your Pi" under it, then the box (Global) with its
+ * blocks and beside it the step's card (below it on a phone). Blocks sit at their center (left/top in percent) and
+ * drop in with a bounce. Blocks are the logo's: the symbol's blue. Elanor's tokens only. */
+
+.concepts {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 1180px;
+	margin-inline: auto;
+	padding: var(--semantic-dimension-space-padding-large);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	--blue: var(--semantic-color-logo-symbol-1);
+	/* Things arriving slow down into place; things moving from place to place speed up and slow down. */
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Reset, for trying the walk-through again: top right, out of the way. */
+.reset {
+	align-self: flex-end;
+	margin-block-end: calc(-1 * var(--semantic-dimension-space-gap-medium));
+	z-index: 5;
+}
+
+/* The logo: large while it builds, then smaller at the top. */
+.head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	inline-size: 100%;
+	padding-block-start: 12vh;
+	transition: padding 1200ms var(--ease-move);
+}
+
+.concepts[data-built] .head {
+	padding-block-start: 0;
+}
+
+/* Past the first screen: the logo stays at the top, then the step's line and action, then the box. */
+.concepts:not([data-step="logo"]) .yours {
+	display: none;
+}
+
+.concepts:not([data-step="logo"]) .panel {
+	order: -1;
+}
+
+.logo {
+	display: block;
+	inline-size: min(640px, 100%);
+	aspect-ratio: 26 / 17;
+	color: var(--semantic-color-text-primary);
+	transition: inline-size 1200ms var(--ease-move);
+}
+
+/* Built, it makes room for the box; past the first screen, it stays small at the top. */
+.concepts[data-built] .logo {
+	inline-size: min(420px, 80%);
+}
+
+.concepts:not([data-step="logo"]) .logo {
+	inline-size: min(300px, 60%);
+	transition: none;
+}
+
+/* What glides between screens (the step change's view transition, concepts.tsx). */
+.logo {
+	view-transition-name: build-logo;
+}
+
+.yours {
+	view-transition-name: build-yours;
+}
+
+.stage {
+	view-transition-name: build-box;
+}
+
+.panel {
+	view-transition-name: build-step;
+}
+
+::view-transition-group(build-logo),
+::view-transition-group(build-box),
+::view-transition-group(build-step),
+::view-transition-group(build-yours) {
+	animation-duration: 900ms;
+	animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(build-yours) {
+	animation-duration: 400ms;
+}
+
+::view-transition-old(build-step),
+::view-transition-new(build-step) {
+	animation-duration: 500ms;
+}
+
+.yours {
+	margin: 0;
+	font-size: 1.6rem;
+	color: var(--semantic-color-text-primary);
+	opacity: 0;
+	transform: translateY(8px);
+	transition:
+		opacity 1600ms var(--ease) 900ms,
+		transform 1600ms var(--ease) 900ms;
+}
+
+.yours[data-shown] {
+	opacity: 1;
+	transform: none;
+}
+
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 680px);
+	justify-content: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	inline-size: 100%;
+}
+
+.concepts[data-step="logo"] .panel {
+	display: none;
+}
+
+/* The way on, under "This is your Pi", once the sentence and the box had their time. */
+.start {
+	margin-block-start: var(--semantic-dimension-space-gap-medium);
+	animation: rise 1000ms var(--ease) 3000ms both;
+}
+
+.stage {
+	inline-size: 100%;
+}
+
+/* Global: a box that draws itself in (grows from a little smaller, fades in), as tall as what it holds. */
+.frame {
+	--block: clamp(40px, 5vw, 60px);
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	box-sizing: border-box;
+	min-block-size: clamp(160px, 24vh, 260px);
+	padding: 10px 14px 16px;
+	border: 2px solid color-mix(in srgb, var(--blue) 55%, var(--semantic-color-border-secondary));
+	border-radius: 16px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 3%, transparent);
+	opacity: 0;
+	transform: scale(0.94);
+	transition:
+		opacity 1000ms var(--ease),
+		transform 1400ms var(--ease);
+}
+
+/* On the first screen it draws itself together with "This is your Pi", at the same pace. */
+.concepts[data-step="logo"] .frame {
+	transition:
+		opacity 1600ms var(--ease) 900ms,
+		transform 1600ms var(--ease) 900ms;
+}
+
+.frame[data-shown] {
+	opacity: 1;
+	transform: none;
+}
+
+.frameLabel {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font: var(--semantic-typography-ui-label);
+	color: var(--semantic-color-text-secondary);
+	transform-origin: left center;
+}
+
+.frameLabel svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+/* A frame's things: a row that wraps. */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 12px 6px;
+}
+
+/* A thing: its block, what it is and its name under it; it drops in with a bounce. */
+.thing {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	inline-size: calc(var(--block) + 34px);
+	animation: drop 900ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes drop {
+	from {
+		opacity: 0;
+		transform: translateY(-48px);
+	}
+}
+
+/* The block that arrives by morph takes no drop of its own: the morph moves it. */
+.thing[data-morph] {
+	animation: none;
+}
+
+.block {
+	display: grid;
+	place-items: center;
+	inline-size: var(--block);
+	block-size: var(--block);
+	margin-block-end: 4px;
+	border-radius: 8px;
+	color: #fff;
+	background: var(--blue);
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 28%),
+		inset 0 -3px 0 rgb(0 0 0 / 22%),
+		0 2px 6px rgb(0 0 0 / 18%);
+}
+
+.block svg {
+	inline-size: 55%;
+	block-size: 55%;
+}
+
+.thingTitle,
+.thingLabel {
+	max-inline-size: 100%;
+	overflow: hidden;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.thingTitle {
+	font: var(--semantic-typography-ui-label);
+	font-size: 12px;
+	color: var(--semantic-color-text-primary);
+}
+
+.thingLabel {
+	font: var(--semantic-typography-ui-secondary);
+	font-size: 11px;
+	color: var(--semantic-color-text-secondary);
+}
+
+/* The card beside the box: the step's sentence, its real form, the way on. */
+.panel {
+	min-block-size: 0;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	animation: rise 700ms var(--ease) 150ms both;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+
+.line {
+	margin: 0;
+	font-size: 1.5rem;
+	color: var(--semantic-color-text-primary);
+}
+
+.caption {
+	margin: 0;
+	font: var(--semantic-typography-ui-primary);
+	font-size: 1.1rem;
+	line-height: 1.45;
+	color: var(--semantic-color-text-primary);
+}
+
+/* A configured thing's real Settings face, inside the card. */
+.face {
+	inline-size: 100%;
+	text-align: start;
+}
+
+/* The first session: a workspace inside Global, below its things; it draws itself in. */
+.sessionFrame {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: 8px 12px 12px;
+	border: 2px solid color-mix(in srgb, var(--blue) 55%, var(--semantic-color-border-secondary));
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 3%, transparent);
+	animation: rise 1000ms var(--ease) both;
+}
+
+.sessionFrame[data-project] > .sessionFrame {
+	margin-block-start: 4px;
+}
+
+.sessionFrame .row {
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* Global's label, lit while workspaces are named. */
+.frameLabel[data-lit] {
+	color: var(--semantic-color-text-primary);
+	animation: glow 1600ms var(--ease-move) 2;
+}
+
+@keyframes glow {
+	50% {
+		transform: scale(1.25);
+	}
+}
+
+/* What Global holds, come down into the session: a small copy of each block, one after another. */
+.copies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.flow {
+	display: grid;
+	place-items: center;
+	inline-size: calc(var(--block) * 0.45);
+	block-size: calc(var(--block) * 0.45);
+	border-radius: 5px;
+	color: #fff;
+	background: var(--blue);
+	animation: drop 900ms var(--ease) both;
+	transition:
+		opacity 600ms var(--ease),
+		filter 600ms var(--ease);
+}
+
+.flow svg {
+	inline-size: 65%;
+	block-size: 65%;
+}
+
+/* The session itself, embedded on the last step. */
+.embedded {
+	inline-size: 100%;
+	block-size: 60vh;
+	overflow: hidden;
+	text-align: start;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 12px;
+}
+
+/* Talking to the session: one screen, never scrolled. The session takes the room left; the box sits beside it on a
+ * wide screen and above it on a narrow one, sized to the screen's height. No logo: the session needs the room. */
+.concepts[data-talking] {
+	max-inline-size: 1500px;
+	block-size: calc(100dvh - 64px);
+	padding-block: var(--semantic-dimension-space-padding-small);
+	overflow: hidden;
+}
+
+.concepts[data-talking] .head {
+	display: none;
+}
+
+.concepts[data-talking] .body {
+	flex: 1;
+	min-block-size: 0;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr);
+	align-items: stretch;
+}
+
+.concepts[data-talking] .panel {
+	display: flex;
+	min-block-size: 0;
+}
+
+.concepts[data-talking] .card {
+	flex: 1;
+	min-block-size: 0;
+}
+
+.concepts[data-talking] .stage {
+	align-self: start;
+	overflow: auto;
+	max-block-size: 100%;
+}
+
+.concepts[data-talking] .embedded {
+	flex: 1;
+	min-block-size: 0;
+	block-size: auto;
+}
+
+@media (max-width: 900px) {
+	.concepts[data-talking] .body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+
+	.concepts[data-talking] .panel {
+		order: 1;
+	}
+
+	/* Above the session, compact: smaller blocks, no minimum height. */
+	.concepts[data-talking] .frame {
+		--block: 34px;
+		min-block-size: 0;
+	}
+}
+
+/* A copy hidden in the session: faded and struck through. */
+.flow[data-hidden] {
+	opacity: 0.25;
+	filter: grayscale(1);
+}
+
+/* A thing's step: the thing big under the sentence, before it moves down into the box. */
+.hero {
+	display: grid;
+	place-items: center;
+	inline-size: 112px;
+	block-size: 112px;
+	margin-block: var(--semantic-dimension-space-gap-small);
+	border-radius: 14px;
+	color: #fff;
+	background: var(--blue);
+	box-shadow:
+		inset 0 3px 0 rgb(255 255 255 / 28%),
+		inset 0 -4px 0 rgb(0 0 0 / 22%),
+		0 4px 12px rgb(0 0 0 / 22%);
+	animation: rise 700ms var(--ease) 200ms both;
+}
+
+.hero svg {
+	inline-size: 55%;
+	block-size: 55%;
+}
+
+/* Its settings, once it is in the box. */
+.settle {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	inline-size: 100%;
+	animation: rise 700ms var(--ease) 500ms both;
+}
+
+::view-transition-group(*) {
+	animation-duration: 900ms;
+	animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* A configure step's rows, in the step's column. */
+.rows {
+	inline-size: min(520px, 100%);
+	text-align: start;
+}
+
+/* The chosen provider's sign-in, in the step's column. */
+.signIn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	inline-size: min(420px, 100%);
+	text-align: start;
+}
+
+.signIn > :first-child {
+	inline-size: 100%;
+}
+
+.failed {
+	margin: 0;
+	color: var(--semantic-color-text-negative, #e66);
+}
+
+.actions {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.head,
+	.logo,
+	.yours,
+	.body,
+	.frame,
+	.thing,
+	.flow,
+	.sessionFrame {
+		transition-duration: 1ms;
+		animation: none;
+	}
+
+	.card {
+		animation: none;
+	}
+}
