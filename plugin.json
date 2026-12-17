@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/p4-plugin.schema.json",
+	"name": "demo.build",
+	"version": "0.1.0",
+	"title": "Build your Pi",
+	"description": "A first-start walk-through that explains Pi's concepts by building the person's real Pi, one thing at a time.",
+	"icon": "school"
+}
